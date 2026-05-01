@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Eksplorasi Interaktif: Kaidah AMR dalam Ushul Fiqh</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        arabic: ['Amiri', 'serif'],
+                    },
+                    colors: {
+                        primary: {
+                            50: '#f0fdfa',
+                            100: '#ccfbf1',
+                            500: '#14b8a6',
+                            600: '#0d9488',
+                            800: '#115e59',
+                            900: '#134e4a',
+                        },
+                        secondary: '#f8fafc',
+                        dark: '#1e293b'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #f8fafc;
+            color: #1e293b;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 400px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 250px;
+            max-height: 300px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 300px;
+            }
+        }
+        .fade-in {
+            animation: fadeIn 0.4s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .nav-item-active {
+            background-color: #14b8a6;
+            color: white;
+            border-color: #134e4a;
+        }
+        .nav-item-inactive {
+            background-color: white;
+            color: #475569;
+            border-color: transparent;
+        }
+        .nav-item-inactive:hover {
+            background-color: #f1f5f9;
+        }
+        /* Custom scrollbar class for mobile horizontal nav */
+        .hide-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .hide-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <div class="max-w-6xl mx-auto px-4 py-6 md:py-8">
+        
+        <header class="mb-8 md:mb-10 text-center">
+            <h1 class="text-3xl md:text-5xl font-bold text-primary-900 mb-3 md:mb-4">Ngobrolin Konsep AMR</h1>
+            <p class="text-base md:text-lg text-slate-600 max-w-2xl mx-auto">Eksplorasi santai kaidah-kaidah dasar perintah dalam ilmu Ushul Fiqh biar gampang paham.</p>
+        </header>
+
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 md:p-8 mb-8 md:mb-10 fade-in">
+            <h2 class="text-xl md:text-2xl font-bold text-dark mb-4 border-b pb-2 flex items-center gap-2">
+                <span class="text-2xl md:text-3xl">📖</span> Definisi AMR
+            </h2>
+            <p class="text-base md:text-lg leading-relaxed text-slate-700">
+                Sebelum masuk ke kaidahnya, kita pahamin dulu konsep dasarnya. <strong>AMR</strong> itu simpelnya adalah permintaan ngelakuin suatu pekerjaan dari pihak yang kedudukannya lebih tinggi ke pihak yang lebih rendah. Nah, buat mahamin teks perintah (AMR) ini, para ulama punya beberapa "rumus" atau kaidah utama.
+            </p>
+        </section>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 md:gap-8">
+            
+            <!-- Sidebar Navigation: Horizontal scroll on mobile, Vertical on Desktop -->
+            <nav class="lg:col-span-4" id="nav-wrapper">
+                <div class="mb-3 md:mb-4">
+                    <h3 class="text-lg md:text-xl font-bold text-dark mb-1">Daftar Kaidah AMR</h3>
+                    <p class="text-sm text-slate-500">Geser atau pilih kaidah di bawah ini.</p>
+                </div>
+                <!-- Container is flex-row on small screens and flex-col on large screens -->
+                <div class="flex flex-row lg:flex-col gap-3 overflow-x-auto pb-4 lg:pb-0 snap-x snap-mandatory hide-scrollbar" id="nav-container">
+                    <!-- Nav items injected by JS -->
+                </div>
+            </nav>
+
+            <main class="lg:col-span-8 flex flex-col gap-6 md:gap-8 scroll-mt-6" id="main-content-area">
+                
+                <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 md:p-10 min-h-[350px] lg:min-h-[450px] relative overflow-hidden" id="content-display">
+                    
+                    <div id="welcome-message" class="absolute inset-0 flex flex-col items-center justify-center text-center p-6 bg-slate-50 z-10">
+                        <span class="text-5xl md:text-6xl mb-4">👆</span>
+                        <h3 class="text-xl md:text-2xl font-bold text-slate-700">Pilih Kaidah Dulu</h3>
+                        <p class="text-sm md:text-base text-slate-500 mt-2">Tinggal klik aja salah satu kaidah di menu buat liat penjelasannya di sini.</p>
+                    </div>
+
+                    <div id="detail-content" class="hidden fade-in relative z-20">
+                        <div class="inline-block bg-primary-100 text-primary-800 font-bold px-3 py-1 md:px-4 md:py-1 rounded-full text-xs md:text-sm mb-4" id="c-number"></div>
+                        <h2 class="text-xl md:text-3xl font-bold text-dark mb-5 md:mb-6 leading-snug" id="c-title"></h2>
+
+                        <div class="bg-primary-50 p-5 md:p-6 rounded-xl border border-primary-100 mb-5 md:mb-6 text-center">
+                            <p class="font-arabic text-2xl md:text-4xl text-primary-900 leading-loose dir-rtl mb-3 md:mb-4" id="c-arabic"></p>
+                            <p class="text-primary-800 font-semibold italic text-base md:text-lg" id="c-translation"></p>
+                        </div>
+
+                        <div id="c-explanation-box" class="mb-5 md:mb-6 hidden">
+                            <h4 class="font-bold text-slate-800 mb-2 flex items-center gap-2"><span class="text-lg md:text-xl">💡</span> Maksudnya tuh gini:</h4>
+                            <div class="bg-slate-50 p-4 md:p-5 rounded-lg border border-slate-200 text-slate-700 text-sm md:text-base leading-relaxed" id="c-explanation"></div>
+                        </div>
+
+                        <div id="c-dalil-box" class="bg-white p-4 md:p-5 rounded-lg border border-slate-200 shadow-sm hidden">
+                            <h4 class="font-bold text-slate-800 mb-3 text-xs md:text-sm uppercase tracking-wider">Dalil Pendukung</h4>
+                            <p class="font-arabic text-xl md:text-2xl text-right text-dark mb-2 md:mb-3 dir-rtl" id="c-dalil-arabic"></p>
+                            <p class="text-slate-600 text-xs md:text-sm leading-relaxed" id="c-dalil-translation"></p>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 md:p-8 flex flex-col md:flex-row items-center gap-6 md:gap-8">
+                    <div class="flex-1 text-center md:text-left">
+                        <h3 class="text-lg md:text-xl font-bold text-dark mb-2">Progres Belajar Lo 📈</h3>
+                        <p class="text-sm md:text-base text-slate-600 mb-4">Bagian ini bakal mantau sejauh mana lo udah baca materinya. Jangan ada yang di-skip ya!</p>
+                        <div class="inline-flex items-center justify-center bg-slate-100 text-slate-700 px-4 py-2 md:px-5 md:py-2 rounded-lg font-bold text-sm md:text-base" id="progress-indicator">
+                            0 / 6 Kaidah Dibaca
+                        </div>
+                    </div>
+                    <div class="w-full md:w-1/2">
+                        <div class="chart-container">
+                            <canvas id="progressChart"></canvas>
+                        </div>
+                    </div>
+                </section>
+
+            </main>
+        </div>
+    </div>
+
+    <script>
+        const amrData = [
+            {
+                id: 1,
+                title: "Perintah Itu Default-nya WAJIB",
+                arabic: "الأَصْلُ فِي الْأَمْرِ لِلْوُجُوبِ إِلا مَادَلَّ الدَّلِيلُ عَلَى خِلافِهِ",
+                translation: '"Asal dalam perintah itu hukumnya wajib kecuali terdapat dalil yang menjelaskan tentang perbedaannya"',
+                explanation: "Kaidah ini ngasih tau kalau setiap perintah dalam syariat itu default-setting-nya wajib dilakuin. Statusnya baru bisa dapet 'diskon' jadi sunnah atau mubah kalau emang ada dalil lain yang meringankannya.",
+                dalilArabic: "وَأَقِيمُوا الصَّلَاةَ وَءَاتُوا الزَّكَوةَ",
+                dalilTranslation: '"Dan dirikanlah sholat dan tunaikanlah zakat" (QS. an-Nisa: 77)'
+            },
+            {
+                id: 2,
+                title: "Perintah Gak Harus Diulang-ulang",
+                arabic: "الأَصْلُ فِي الْأَمْرِ لَا يَقْتَضِي التَّكْرَارَ إِلَّا مَا دَلَّ الدَّلِيلُ عَلَى خِلَافِهِ",
+                translation: '"Asal dalam perintah itu tidak mesti diulangi kecuali terdapat dalil yang menjelaskan tentang perbedaannya"',
+                explanation: "Kalau lo udah ngerjain perintahnya sekali aja, kewajiban lo dasarnya udah lunas dan gugur. Nggak wajib diulang terus-terusan, kecuali emang ada dalil yang nyuruh ngulang (kayak sholat lima waktu yang ngulang tiap masuk waktunya).",
+                dalilArabic: "وَأَتِمُوا الْحَجِّ وَالْعُمْرَةَ لِلَّهِ",
+                dalilTranslation: '"Dan sempurnakanlah ibadah haji dan \'umrah Karena Allah." (QS. al-Baqarah: 196)'
+            },
+            {
+                id: 3,
+                title: "Perintah Gak Harus Dilakuin Dadakan",
+                arabic: "الأصل فِي الْأَمْرِ لَا يَقْتَضِي الْفَوْرَ",
+                translation: '"Asal dalam perintah itu tidak mesti spontan"',
+                explanation: "Tujuan utamanya kan biar perintahnya dilakuin. Kalau emang gak ada batesan deadline yang mengharuskan dilakuin di awal waktu (spontan), santai aja, lo boleh ngerjain kapan aja selama waktunya masih masuk namun nanti paking ada ketentuan soal waktu afdholiahnya.",
+                dalilArabic: "",
+                dalilTranslation: ""
+            },
+            {
+                id: 4,
+                title: "Syarat (Perantara) Ikutan Wajib",
+                arabic: "الْأَمْرُ بِالشَّيْئ أَمْرٌ بِوَسَائِلِهِ",
+                translation: '"Memerintah sesuatu berarti juga memerintah melaksanakan wasilah (perantara) nya"',
+                explanation: "Kalau lo diwajibin ngerjain A, tapi si A ini gak bakal sah kalau lo gak ngerjain B dulu, ya otomatis B ikutan wajib. Contohnya: perintah sholat otomatis bikin perintah bersuci (wudhu) ikutan wajib. Ya iyalah, sholat mana sah kalau gak wudhu.",
+                dalilArabic: "",
+                dalilTranslation: ""
+            },
+            {
+                id: 5,
+                title: "Kalo Disuruh, Kebalikannya Dilarang",
+                arabic: "الْأَمْرُ بِالشَّيْئ نَهْي عَنْ صِدِّهِ",
+                translation: '"Memerintah sesuatu berarti juga melarang yang berlawanan dengan sesuatu itu"',
+                explanation: "Simpel aja bro, kalau kita disuruh ngelakuin sesuatu ke arah kanan, otomatis dilarang ke arah kiri. Kalau disuruh ngucapin kata-kata yang baik, ya berarti lo dilarang keras buat ngucapin kata-kata yang toxic atau gak baik.",
+                dalilArabic: "وَقُولُوا لِلنَّاسِ حُسْنًا",
+                dalilTranslation: '"Dan ucapkanlah kata-kata yang baik kepada manusia." (QS. Al-Baqarah: 83)'
+            },
+            {
+                id: 6,
+                title: "Udah Sesuai SOP? Beban Lunas!",
+                arabic: "إِذَا فُعِلَ الْمَأْمُورُ بِهِ عَلَى وَجْهِهِ يَخْرُجُ الْمَأْمُورُ عَنْ عُهْدَةِ الْأَمْرِ",
+                translation: '"Jika apa yang diperintahkan telah dilakukan, maka orang yang diperintah telah keluar dari tanggungan perintah itu."',
+                explanation: "Kalau lo udah ngerjain perintah sesuai sama SOP, rukun, dan syaratnya, tanggung jawab lo udah beres alias lunas! Contoh: Pas di tempat yang bener-bener gak ada air lo sholat pake tayammum. Kelar sholat eh lo nemu air, ya lo gak usah wajib ngulang sholatnya lagi.",
+                dalilArabic: "",
+                dalilTranslation: ""
+            }
+        ];
+
+        let progressState = new Set();
+        let chartInstance = null;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            renderNavigation();
+            initChart();
+        });
+
+        function renderNavigation() {
+            const navContainer = document.getElementById('nav-container');
+            
+            amrData.forEach((item, index) => {
+                const btn = document.createElement('button');
+                btn.id = `nav-btn-${item.id}`;
+                // CSS responsif: w-[85vw] untuk mobile agar bisa di-scroll, w-full untuk desktop (lg)
+                btn.className = 'nav-item-inactive flex-shrink-0 w-[80vw] sm:w-[300px] lg:w-full snap-center text-left px-3 py-3 md:px-4 md:py-4 rounded-lg font-semibold transition-colors duration-200 flex items-start shadow-sm border lg:border-l-4 lg:border-t lg:border-r lg:border-b border-slate-200 text-sm md:text-base';
+                
+                btn.innerHTML = `<span class="bg-slate-100 text-slate-600 rounded w-6 h-6 flex items-center justify-center mr-3 text-xs md:text-sm flex-shrink-0 mt-0.5">${index + 1}</span> <span class="leading-snug">${item.title}</span>`;
+                
+                btn.addEventListener('click', () => loadContent(item.id));
+                navContainer.appendChild(btn);
+            });
+        }
+
+        function loadContent(id) {
+            amrData.forEach(item => {
+                const btn = document.getElementById(`nav-btn-${item.id}`);
+                btn.classList.remove('nav-item-active');
+                btn.classList.add('nav-item-inactive');
+                btn.querySelector('span:first-child').classList.remove('bg-primary-600', 'text-white');
+                btn.querySelector('span:first-child').classList.add('bg-slate-100', 'text-slate-600');
+            });
+
+            const activeBtn = document.getElementById(`nav-btn-${id}`);
+            activeBtn.classList.remove('nav-item-inactive');
+            activeBtn.classList.add('nav-item-active');
+            activeBtn.querySelector('span:first-child').classList.remove('bg-slate-100', 'text-slate-600');
+            activeBtn.querySelector('span:first-child').classList.add('bg-primary-600', 'text-white');
+
+            const data = amrData.find(item => item.id === id);
+
+            document.getElementById('welcome-message').classList.add('hidden');
+            
+            const detailContainer = document.getElementById('detail-content');
+            detailContainer.classList.remove('hidden');
+            detailContainer.classList.remove('fade-in');
+            void detailContainer.offsetWidth; 
+            detailContainer.classList.add('fade-in');
+
+            document.getElementById('c-number').textContent = `Kaidah ${id}`;
+            document.getElementById('c-title').textContent = data.title;
+            document.getElementById('c-arabic').textContent = data.arabic;
+            document.getElementById('c-translation').textContent = data.translation;
+            
+            const expBox = document.getElementById('c-explanation-box');
+            if(data.explanation) {
+                expBox.classList.remove('hidden');
+                document.getElementById('c-explanation').textContent = data.explanation;
+            } else {
+                expBox.classList.add('hidden');
+            }
+
+            const dalilBox = document.getElementById('c-dalil-box');
+            if(data.dalilArabic && data.dalilTranslation) {
+                dalilBox.classList.remove('hidden');
+                document.getElementById('c-dalil-arabic').textContent = data.dalilArabic;
+                document.getElementById('c-dalil-translation').textContent = data.dalilTranslation;
+            } else {
+                dalilBox.classList.add('hidden');
+            }
+
+            if (!progressState.has(id)) {
+                progressState.add(id);
+                updateProgress();
+            }
+
+            // Auto-scroll logic for mobile
+            if (window.innerWidth < 1024) { 
+                setTimeout(() => {
+                    document.getElementById('main-content-area').scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }, 100);
+            }
+        }
+
+        function initChart() {
+            const ctx = document.getElementById('progressChart').getContext('2d');
+            chartInstance = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Selesai Dibaca', 'Belum Dibaca'],
+                    datasets: [{
+                        data: [0, 6],
+                        backgroundColor: ['#14b8a6', '#f1f5f9'],
+                        borderWidth: 0,
+                        hoverOffset: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '70%',
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: '#1e293b',
+                            titleFont: { family: 'Inter', size: 12 },
+                            bodyFont: { family: 'Inter', size: 13, weight: 'bold' },
+                            padding: 10,
+                            displayColors: true
+                        }
+                    },
+                    animation: {
+                        animateScale: true,
+                        animateRotate: true
+                    }
+                }
+            });
+        }
+
+        function updateProgress() {
+            const completed = progressState.size;
+            const remaining = 6 - completed;
+            const indicator = document.getElementById('progress-indicator');
+            
+            indicator.textContent = `${completed} / 6 Kaidah Dibaca`;
+            
+            if (completed === 6) {
+                indicator.classList.remove('bg-slate-100', 'text-slate-700');
+                indicator.classList.add('bg-primary-500', 'text-white');
+                indicator.innerHTML = `✅ Penyelesaian 100%`;
+            }
+
+            if (chartInstance) {
+                chartInstance.data.datasets[0].data = [completed, remaining];
+                chartInstance.update();
+            }
+        }
+    </script>
+</body>
+</html>
